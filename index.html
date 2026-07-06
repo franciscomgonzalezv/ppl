@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f0e6">
+<title>PPL Protocol № 05 · F. Gonzalez</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#f5f0e6;--ink:#1a1614;--oxblood:#7a1e1e;--ochre:#b8893a;--forest:#3d5a3d;--slate:#3a4252;--mute:#a89c87;--rule:#d4cab8;--deload:#e8dcc4;--test:#fbe8d6}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--paper);color:var(--ink);font-family:'Crimson Text',Georgia,serif;min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom));font-size:16px}
+  .header{background:var(--paper);border-bottom:2px solid var(--ink);padding:20px 16px 16px;position:sticky;top:0;z-index:100}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--oxblood);margin-bottom:4px;font-weight:700}
+  h1{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;line-height:0.95;letter-spacing:-1px}
+  h1 em{color:var(--oxblood);font-weight:400}
+  .prov-banner{background:#1a1614;color:var(--paper);padding:calc(7px + env(safe-area-inset-top)) 16px 7px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;text-align:center}
+  .prov-banner b{color:var(--ochre)}
+  .week-sel{padding:14px 16px 0}
+  .wk-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mute);margin-bottom:7px}
+  .wk-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+  .wk-btn{padding:8px 0;background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;cursor:pointer;border-radius:2px;transition:all .15s}
+  .wk-btn.active{background:var(--oxblood);color:var(--paper);border-color:var(--oxblood)}
+  .wk-btn.deload{border-color:var(--ochre)}.wk-btn.deload.active{background:var(--deload);color:var(--ink);border-color:var(--ochre)}
+  .wk-btn.test{border-color:var(--oxblood)}.wk-btn.test.active{background:var(--test);color:var(--ink)}
+  .wk-btn.today{position:relative}
+  .wk-btn.today:not(.active){background:#e4ece4;border-color:var(--forest);color:var(--forest)}
+  .wk-btn.today::after{content:'';position:absolute;top:3px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--forest);box-shadow:0 0 0 1.5px rgba(245,240,230,.9)}
+  .header.hdr-top{padding-top:calc(20px + env(safe-area-inset-top))}
+  .today-hint{color:var(--forest);font-weight:700}
+  .phase-tag{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mute);margin-top:6px;letter-spacing:1px}
+  .s-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:12px 16px 0}
+  .s-tab{padding:10px 4px;border-radius:2px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;cursor:pointer;border:1.5px solid;background:transparent;transition:all .15s}
+  .s-content{padding:0 16px}
+  .s-hdr{padding:10px 0;border-top:2px solid currentColor;border-bottom:1px solid var(--rule);margin-bottom:10px}
+  .s-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:900}
+  .s-day{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;color:var(--slate);margin-top:3px}
+  .emph{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1px;font-weight:700;padding:2px 6px;border-radius:2px;margin-top:6px;color:#fff}
+  .coll{border:1.5px solid;border-radius:2px;margin-bottom:8px;overflow:hidden}
+  .coll-btn{width:100%;background:transparent;border:none;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left}
+  .coll-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700}
+  .coll-sub{font-size:11px;color:var(--slate);font-style:italic;margin-top:2px}
+  .coll-body{padding:0 13px 13px;display:none}
+  .coll-body.open{display:block}
+  .ex{border-bottom:1px solid var(--rule);padding:11px 0}
+  .ex-btn{width:100%;background:transparent;border:none;padding:0;cursor:pointer;text-align:left}
+  .ex-role{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;font-weight:700;margin-bottom:3px}
+  .ex-name{font-family:'Playfair Display',serif;font-size:16px;font-weight:700}
+  .badge-new{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1px;font-weight:700;color:#fff;background:var(--forest);padding:1px 5px;border-radius:2px;margin-left:6px;vertical-align:middle}
+  .ex-prev{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;margin-top:3px;display:inline-block}
+  .ex-prev.deload{background:var(--deload);padding:2px 6px;border-radius:2px}
+  .ex-prev.test{background:var(--test);padding:2px 6px;border-radius:2px}
+  .wu-block{margin-bottom:12px;padding:9px 11px;background:#fbf7ed;border:1px solid var(--rule);border-left:3px solid var(--ochre)}
+  .blk-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;font-weight:700;margin-bottom:7px}
+  .wu-row{display:grid;grid-template-columns:110px 45px 1fr;gap:7px;align-items:baseline;font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:4px}
+  .wu-w{color:var(--ink);font-weight:700}.wu-r{color:var(--slate)}.wu-n{color:var(--mute);font-style:italic;font-family:'Crimson Text',serif;font-size:12px}
+  .prog-tbl{margin-bottom:12px;border-radius:2px;overflow:hidden;border:1px solid}
+  .prog-hdr{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;font-weight:700;padding:7px 9px;color:var(--paper)}
+  .prog-row{display:grid;grid-template-columns:48px 1fr auto;gap:7px;padding:7px 9px;border-bottom:1px solid var(--rule);border-left:3px solid transparent}
+  .prog-row:last-child{border-bottom:none}
+  .prog-row.curr{border-left-color:var(--c,#7a1e1e)}
+  .prog-row.dl{background:var(--deload)}.prog-row.tst{background:var(--test)}
+  .prog-wk{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700}
+  .prog-ld{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink)}
+  .prog-rp{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--slate)}
+  .par-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:9px;margin-bottom:11px;background:var(--paper);border:1px solid var(--rule)}
+  .par-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--mute);margin-bottom:2px}
+  .par-val{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+  .ex-note{font-style:italic;font-size:13px;line-height:1.6;padding-left:11px;border-left:3px solid}
+  .prep-sec{margin-bottom:11px}
+  .prep-ul{list-style:none;display:flex;flex-direction:column;gap:3px;margin-top:5px}
+  .prep-li{font-size:13px;line-height:1.5;padding-left:13px;position:relative;color:var(--ink)}
+  .prep-li::before{content:'';position:absolute;left:0;top:8px;width:6px;height:1px;background:var(--c,#7a1e1e)}
+  .work-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--mute);padding:12px 0 3px}
+  .section{padding:24px 16px 0}
+  .sec-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;letter-spacing:-.5px;margin-bottom:2px}
+  .sec-sub{font-style:italic;font-size:13px;color:var(--slate);margin-bottom:9px}
+  .sec-rule{height:1px;background:var(--ink);margin-bottom:13px}
+  .ph-row{display:grid;grid-template-columns:64px 1fr;gap:11px;padding:13px 0;border-bottom:1px solid var(--rule)}
+  .ph-wk{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--oxblood);font-weight:700;letter-spacing:1px}
+  .ph-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;margin-bottom:3px}
+  .ph-det{font-size:13px;color:var(--slate);line-height:1.5}
+  .ess-row{display:grid;grid-template-columns:30px 1fr;gap:9px;padding:9px 11px;margin-bottom:7px;background:#fbf7ed;border:1px solid var(--rule);border-radius:2px}
+  .ess-ico{font-size:19px;line-height:1}
+  .ess-lbl{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;margin-bottom:2px}
+  .ess-det{font-size:12px;color:var(--slate);line-height:1.5}
+  .goal-card{margin:14px 16px 0;padding:14px;background:#1a1614;border-radius:2px}
+  .goal-eye{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--ochre);margin-bottom:6px;font-weight:700}
+  .goal-big{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#f5f0e6;line-height:1.3}
+  .goal-sub{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.5}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);margin-top:4px}
+  .stat-cell{padding:11px 13px;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+  .stat-cell:nth-child(even){border-right:none}
+  .stat-cell:nth-last-child(-n+2){border-bottom:none}
+  .stat-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;color:var(--mute);margin-bottom:3px}
+  .stat-val{font-family:'Playfair Display',serif;font-size:15px;font-weight:700}
+  .stat-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--forest);margin-top:2px}
+  .bot-nav{position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-top:2px solid var(--ink);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom)}
+  .nav-btn{flex:1;padding:10px 4px;background:transparent;border:none;cursor:pointer;text-align:center}
+  .nav-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;font-weight:700;margin-top:1px}
+  .view{display:none}.view.active{display:block}
+  .footer{margin-top:40px;padding:18px 16px;border-top:2px solid var(--ink);text-align:center}
+  .fq{font-family:'Playfair Display',serif;font-style:italic;font-size:16px;color:var(--oxblood)}
+  .fc{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--mute);margin-top:9px}
+
+  /* v2 additions */
+  .view{max-width:720px;margin:0 auto}
+  .wk-btn{padding:10px 0}
+  .wk-btn:active,.s-tab:active,.nav-btn:active{transform:scale(.96)}
+  .wk-legend{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--mute);margin-top:6px}
+  .jump-today{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1px;color:var(--paper);background:var(--forest);border:none;border-radius:2px;padding:3px 8px;cursor:pointer;margin-left:8px}
+  .today-card{margin:12px 16px 0;padding:12px 14px;background:#1a1614;border-radius:2px;color:var(--paper)}
+  .tc-eye{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--ochre);font-weight:700;margin-bottom:5px}
+  .tc-big{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;line-height:1.25}
+  .tc-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mute);margin-top:5px;letter-spacing:.5px;line-height:1.7}
+  .tc-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .tc-btn{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1px;padding:7px 10px;border-radius:2px;border:1px solid var(--ochre);background:transparent;color:var(--ochre);cursor:pointer}
+  .tc-btn.solid{background:var(--ochre);color:#1a1614}
+  .set-list{border:1px solid var(--rule);border-radius:2px;margin-bottom:10px;overflow:hidden}
+  .set-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border-bottom:1px solid var(--rule);cursor:pointer;background:transparent}
+  .set-row:last-child{border-bottom:none}
+  .set-chk{width:17px;height:17px;border:1.5px solid var(--ink);border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent}
+  .set-row.done .set-chk{background:var(--forest);border-color:var(--forest);color:#fff}
+  .set-row.done .set-txt{opacity:.45;text-decoration:line-through}
+  .set-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--mute);width:58px;flex-shrink:0;font-weight:700}
+  .set-txt{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+  .set-sub{font-size:11px;color:var(--slate);font-style:italic;margin-left:auto;text-align:right}
+  .rest-chip{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.5px;padding:6px 10px;border-radius:2px;border:1.5px solid;background:transparent;cursor:pointer;margin-bottom:11px}
+  .plates-line{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--slate);margin:-4px 0 10px;letter-spacing:.5px}
+  .par-note{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--mute);margin-top:2px;letter-spacing:.5px}
+  #timer-pill{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#1a1614;color:var(--paper);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;letter-spacing:1px;padding:9px 15px;border-radius:999px;z-index:300;display:none;align-items:center;gap:11px;box-shadow:0 4px 14px rgba(26,22,20,.35)}
+  #timer-pill.on{display:flex}
+  #timer-pill.go{background:var(--forest)}
+  #timer-pill button{background:transparent;border:1px solid var(--mute);color:var(--paper);font-family:inherit;font-size:10px;font-weight:700;border-radius:999px;padding:3px 8px;cursor:pointer}
+  .meal-past{opacity:.5}
+  .next-tag{font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:700;letter-spacing:1px;color:#fff;background:var(--forest);padding:2px 6px;border-radius:2px;margin-left:7px;vertical-align:middle}
+  .today-cell{outline:2px solid var(--forest);outline-offset:-2px;position:relative}
+  .today-badge{font-family:'JetBrains Mono',monospace;font-size:7px;font-weight:700;letter-spacing:1px;color:#fff;background:var(--forest);padding:1px 5px;border-radius:2px;margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<nav class="bot-nav">
+  <button class="nav-btn" onclick="showView('sessions')" id="nav-sessions"><div style="font-size:17px">💪</div><div class="nav-lbl" id="nl-sessions" style="color:var(--oxblood)">SESSIONS</div></button>
+  <button class="nav-btn" onclick="showView('info')" id="nav-info"><div style="font-size:17px">📋</div><div class="nav-lbl" id="nl-info" style="color:var(--slate)">INFO</div></button>
+  <button class="nav-btn" onclick="showView('fuel')" id="nav-fuel"><div style="font-size:17px">🍗</div><div class="nav-lbl" id="nl-fuel" style="color:var(--slate)">FUEL</div></button>
+</nav>
+
+<div class="view active" id="view-sessions">
+  <div class="prov-banner">◆ FINALIZED FROM DEXA 6/28 · <b>10.4% BF · 103 LB LEAN</b> · <b>BUILD v2.1</b></div>
+  <div class="header">
+    <div class="eyebrow" id="hdr-eyebrow">№ 05 · F. GONZALEZ · RECOMP · 12 WEEKS</div>
+    <h1 id="hdr-title">Push · Pull <em>Legs.</em></h1>
+  </div>
+  <div class="week-sel">
+    <div class="wk-lbl" id="wk-lbl">SELECT WEEK · 12-WEEK BLOCK</div>
+    <div class="wk-grid" id="wk-grid"></div>
+    <div class="wk-legend">6⌄ DELOAD &nbsp;·&nbsp; 12★ TEST &nbsp;·&nbsp; <span style="color:var(--forest)">●</span> CURRENT WEEK</div>
+    <div class="phase-tag" id="phase-tag">ACCUMULATION · build volume</div>
+  </div>
+  <div class="s-tabs" id="s-tabs"></div>
+  <div class="s-content" id="s-content"></div>
+</div>
+
+<div class="view" id="view-info">
+  <div class="header hdr-top"><div class="eyebrow">THE GUIDE · BLOCK 05</div><h1>How It <em>Works.</em></h1></div>
+  <div class="goal-card">
+    <div class="goal-eye">THIS BLOCK'S MISSION</div>
+    <div class="goal-big">Stay lean. Build chest, arms, and legs. Hit 215 bench.</div>
+    <div class="goal-sub">Recomp anchored at 8–9% BF (you're at 10.4% and dropping). Arms targeted — DEXA shows them lagging while legs surged. Chest built. Legs keep their volume since they respond best. Bench climbs 190 → 215.</div>
+  </div>
+  <div class="section"><div class="sec-title">The Targets</div><div class="sec-sub">Built from your tested maxes</div><div class="sec-rule"></div>
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="stat-lbl">BENCH GOAL</div><div class="stat-val">215 lb</div><div class="stat-sub">FROM 190 · +25</div></div>
+      <div class="stat-cell"><div class="stat-lbl">SQUAT (TESTED)</div><div class="stat-val">200 lb</div><div class="stat-sub">KEEP BUILDING</div></div>
+      <div class="stat-cell"><div class="stat-lbl">OHP (TESTED)</div><div class="stat-val">95 lb</div><div class="stat-sub">KEEP BUILDING</div></div>
+      <div class="stat-cell"><div class="stat-lbl">HACK (TESTED)</div><div class="stat-val">280 plates</div><div class="stat-sub">KEEP BUILDING</div></div>
+      <div class="stat-cell"><div class="stat-lbl">DEADLIFT (NEW)</div><div class="stat-val">~315–325</div><div class="stat-sub">PROJECTED · WK2 CALIBRATES</div></div>
+    </div>
+  </div>
+  <div class="section"><div class="sec-title">The DEXA Verdict</div><div class="sec-sub">Three scans · the block worked</div><div class="sec-rule"></div>
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="stat-lbl">BODY FAT</div><div class="stat-val">10.4%</div><div class="stat-sub">▼ FROM 10.9%</div></div>
+      <div class="stat-cell"><div class="stat-lbl">LEAN TISSUE</div><div class="stat-val">103.0 lb</div><div class="stat-sub">▲ FROM 102.5</div></div>
+      <div class="stat-cell"><div class="stat-lbl">FAT TISSUE</div><div class="stat-val">12.7 lb</div><div class="stat-sub">▼ FROM 13.3</div></div>
+      <div class="stat-cell"><div class="stat-lbl">LEGS LEAN</div><div class="stat-val">33.0 lb</div><div class="stat-sub">▲ +2.7 ALL-TIME</div></div>
+    </div>
+    <div style="margin-top:11px;padding:11px 13px;background:#fbf7ed;border:1px solid var(--rule);border-left:3px solid var(--forest)">
+      <div class="blk-lbl" style="color:var(--forest)">WHY ARMS LEAD THIS BLOCK</div>
+      <div style="font-size:13px;color:var(--slate);line-height:1.6">Legs gained 2.7 lb lean across three scans — elite responders. Arms gained just 0.2 lb and slipped last block (15.4 → 15.1). The data says: keep feeding legs, but arms need the focus. That's exactly how this block is built.</div>
+    </div>
+  </div>
+  <div class="section"><div class="sec-title">The Emphasis</div><div class="sec-sub">Where the extra work goes — and why</div><div class="sec-rule"></div>
+    <div class="ess-row"><div class="ess-ico">🫁</div><div><div class="ess-lbl">Chest — your opportunity</div><div class="ess-det">Push B now leads with incline for upper chest. Flat DB press added. Bench is a dedicated strength progression.</div></div></div>
+    <div class="ess-row"><div class="ess-ico">💪</div><div><div class="ess-lbl">Arms — the data pick</div><div class="ess-det">Your limb lean mass is 13th percentile vs. a proportionally strong trunk. Incline DB curl added; bi + tri volume up.</div></div></div>
+    <div class="ess-row"><div class="ess-ico">🦵</div><div><div class="ess-lbl">Legs — most responsive</div><div class="ess-det">Your legs gained the most lean mass across every prior block. Volume held high; both leg days reordered to your spec.</div></div></div>
+    <div class="ess-row"><div class="ess-ico">🎯</div><div><div class="ess-lbl">Shoulders + back — hold the wins</div><div class="ess-det">The work that drove your big delt and back changes stays. We don't cut what's working.</div></div></div>
+  </div>
+  <div class="section"><div class="sec-title">The Arc</div><div class="sec-sub">Twelve weeks, four phases</div><div class="sec-rule"></div><div id="i-ph"></div></div>
+  <div class="section"><div class="sec-title">The Revisions</div><div class="sec-sub">Recalibrations, in the open — week 1 did its job</div><div class="sec-rule"></div><div id="i-rev"></div></div>
+  <div class="section"><div class="sec-title">Essentials</div><div class="sec-sub">Every session</div><div class="sec-rule"></div><div id="i-ess"></div></div>
+  <div class="section"><div class="sec-title">Autoregulation</div><div class="sec-sub">Your data reads low — here's how to use it</div><div class="sec-rule"></div>
+    <div class="ess-row"><div class="ess-ico">📊</div><div><div class="ess-lbl">Trust feel + performance first</div><div class="ess-det">Your recovery scores read artificially low (reta raises RHR, donations deplete volume). Your subjective state and bar speed are the higher-fidelity signal.</div></div></div>
+    <div class="ess-row"><div class="ess-ico">📉</div><div><div class="ess-lbl">Watch sharp relative drops</div><div class="ess-det">A recovery score &gt;25 points below your 7-day average AND feeling off = pull back. Absolute numbers matter less than the swing.</div></div></div>
+    <div class="ess-row"><div class="ess-ico">😴</div><div><div class="ess-lbl">Sleep timing = highest lever</div><div class="ess-det">Consistent bed/wake time does more for your recovery than any training tweak. Confirmed in your own data.</div></div></div>
+  </div>
+  <div class="footer"><div class="fq">"The work that's hardest to recover from is the work that changes you."</div><div class="fc">F. GONZALEZ · PROTOCOL № 05 · BUILD v2.1 · JUL 5</div></div>
+</div>
+
+<div class="view" id="view-fuel">
+  <div class="prov-banner">◆ FINALIZED · <b>103 LB LEAN → 180G PROTEIN FLOOR</b> · EAT ON A CLOCK</div>
+  <div class="header"><div class="eyebrow">NUTRITION · RECOMP</div><h1>Eat to <em>Build.</em></h1></div>
+  <div class="goal-card">
+    <div class="goal-eye">THE #1 RISK TO YOUR GOAL</div>
+    <div class="goal-big">On reta, you won't feel hungry. Eat on a clock, not on appetite.</div>
+    <div class="goal-sub">Appetite suppression + a recomp deficit is how muscle gets lost. Scheduled meals and a hard 180g protein floor are what protect the gains. Numbers below are locked from your DEXA: 103 lb lean, 1,385 RMR.</div>
+  </div>
+  <div class="section"><div class="sec-title">Your Targets</div><div class="sec-sub">Locked from DEXA · protein constant, deficit lives in carbs</div><div class="sec-rule"></div>
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="stat-lbl">PROTEIN FLOOR</div><div class="stat-val">180 g</div><div class="stat-sub">EVERY DAY · NON-NEG</div></div>
+      <div class="stat-cell" id="cal-train"><div class="stat-lbl">TRAIN DAY CAL</div><div class="stat-val">~2,300</div><div class="stat-sub">SUN–FRI</div></div>
+      <div class="stat-cell" id="cal-rest"><div class="stat-lbl">REST DAY CAL</div><div class="stat-val">~2,050</div><div class="stat-sub">SATURDAY</div></div>
+      <div class="stat-cell"><div class="stat-lbl">MEASURED RMR</div><div class="stat-val">1,385</div><div class="stat-sub">FROM DEXA</div></div>
+    </div>
+  </div>
+  <div class="section"><div class="sec-title">Macros</div><div class="sec-sub">Train days vs. rest day</div><div class="sec-rule"></div>
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="stat-lbl">TRAIN · PROTEIN</div><div class="stat-val">185 g</div></div>
+      <div class="stat-cell"><div class="stat-lbl">REST · PROTEIN</div><div class="stat-val">185 g</div></div>
+      <div class="stat-cell"><div class="stat-lbl">TRAIN · CARBS</div><div class="stat-val">245 g</div></div>
+      <div class="stat-cell"><div class="stat-lbl">REST · CARBS</div><div class="stat-val">190 g</div></div>
+      <div class="stat-cell"><div class="stat-lbl">TRAIN · FAT</div><div class="stat-val">65 g</div></div>
+      <div class="stat-cell"><div class="stat-lbl">REST · FAT</div><div class="stat-val">60 g</div></div>
+    </div>
+  </div>
+  <div class="section"><div class="sec-title">The Daily Schedule</div><div class="sec-sub">5 feedings · ~190g protein with margin</div><div class="sec-rule"></div>
+    <div class="ph-row meal" data-h="8" style="border-top:1px solid var(--rule)"><div class="ph-wk">8 AM</div><div><div class="ph-name">Breakfast · ~40g</div><div class="ph-det">Eggs + egg whites + oats, or Greek yogurt + fruit.</div></div></div>
+    <div class="ph-row meal" data-h="11"><div class="ph-wk">11 AM</div><div><div class="ph-name">Protein shake · ~50g</div><div class="ph-det">Your 2–3 scoop shake. The day's anchor and your insurance against falling short.</div></div></div>
+    <div class="ph-row meal" data-h="13.5"><div class="ph-wk">1:30 PM</div><div><div class="ph-name">Lunch · ~40g</div><div class="ph-det">Lean protein + rice or potato + veggies.</div></div></div>
+    <div class="ph-row meal" data-h="17"><div class="ph-wk">5 PM</div><div><div class="ph-name">Pre / post workout · ~25g</div><div class="ph-det">Timed around your session — see timing below.</div></div></div>
+    <div class="ph-row meal" data-h="20"><div class="ph-wk">8 PM</div><div><div class="ph-name">Dinner · ~35g</div><div class="ph-det">Lean protein + carbs + veggies.</div></div></div>
+  </div>
+  <div class="section"><div class="sec-title">Around the Session</div><div class="sec-sub">Training-day timing</div><div class="sec-rule"></div>
+    <div class="ph-row" style="border-top:1px solid var(--rule)"><div class="ph-wk">T-90</div><div><div class="ph-name">Pre-workout</div><div class="ph-det">30–40g protein + 40–50g carbs. Low fat.</div></div></div>
+    <div class="ph-row"><div class="ph-wk">T-30</div><div><div class="ph-name">Caffeine (optional)</div><div class="ph-det">100–200mg. Skip if training after 4 PM.</div></div></div>
+    <div class="ph-row"><div class="ph-wk">T+60</div><div><div class="ph-name">Post-workout</div><div class="ph-det">40g protein + 50–60g carbs. Most anabolic window — don't skip.</div></div></div>
+  </div>
+  <div class="section"><div class="sec-title">The Rules</div><div class="sec-sub">What keeps abs visible while building</div><div class="sec-rule"></div>
+    <div class="ess-row"><div class="ess-ico">⏰</div><div><div class="ess-lbl">Scheduled meals, not hunger</div><div class="ess-det">Set times. Reta erases hunger — if you wait to feel it, you under-eat and lose muscle.</div></div></div>
+    <div class="ess-row"><div class="ess-ico">🥩</div><div><div class="ess-lbl">180g protein is the floor</div><div class="ess-det">Every day, training or rest. If calories drop, cut carbs — never protein.</div></div></div>
+    <div class="ess-row"><div class="ess-ico">🔄</div><div><div class="ess-lbl">Carbs cycle around training</div><div class="ess-det">245g train days, 190g rest. The deficit lives here, not in protein.</div></div></div>
+    <div class="ess-row"><div class="ess-ico">💧</div><div><div class="ess-lbl">3–4 L water/day</div><div class="ess-det">Especially around donations — rehydrate aggressively to protect recovery.</div></div></div>
+    <div class="ess-row"><div class="ess-ico">🪞</div><div><div class="ess-lbl">Sunday mirror check</div><div class="ess-det">Fasted, same light. Abs softening? Drop rest-day carbs 20–30g. Strength dropping 2 sessions? Add 150–200 cal back.</div></div></div>
+  </div>
+  <div class="footer"><div class="fq">"Lean is decided in the kitchen. Built is decided in both."</div><div class="fc">F. GONZALEZ · PROTOCOL № 05 · RECOMP · BUILD v2.1</div></div>
+</div>
+
+<script>
+const C={push:'#7a1e1e',pull:'#3a4252',legs:'#3d5a3d'};
+const PH=[
+  {w:"1–5",n:"Accumulation",f:"Volume climbs week over week. Loads start from where Block 1 finished, not from scratch. Build the base."},
+  {w:"6",n:"Deload",f:"Loads ~60%, sets cut. Mandatory reset. Recovery is the adaptation — don't add weight because it feels light."},
+  {w:"7–11",n:"Intensification",f:"Heavier than the accumulation phase. Bench drives toward 215. Top-end strength expression."},
+  {w:"12",n:"Test",f:"1RM attempts: bench (215 goal), squat, OHP, hack. Compare to this block's start. Re-scan to measure the recomp."},
+];
+const ESS=[
+  {i:"💧",l:"Hydration",d:"16–20 oz pre · sip during · 24+ oz post. More around donations."},
+  {i:"📓",l:"Log every set",d:"Hevy or Strong. No records = no progressive overload."},
+  {i:"⏱️",l:"Time your rest",d:"3–4 min heavy compounds · 2 min secondary · 60–90s isolation."},
+  {i:"🎧",l:"Lock in",d:"Headphones, no scrolling between sets."},
+  {i:"📹",l:"Film monthly",d:"Bench, squat, OHP from the side. Form drifts — video catches it."},
+];
+const REV=[
+  {d:"JUL 5",t:"Bench rebuilt — top set + back-offs",x:"Wk2 170×5×4 at 3s-eccentric tempo was a ceiling (≈ repping the 190 max). From wk3: one paused heavy top set at normal speed, three tempo back-offs. Wk8 190×2 is the 215 checkpoint."},
+  {d:"JUL 5",t:"Lawnmower row recalibrated",x:"80×9 was RPE 10, not 8. Rep-led rebuild: 75×8 → 90×8 by wk12. 5-lb DB jumps are too coarse to jump weekly."},
+  {d:"JUL 4",t:"Impossible loads fixed",x:"OHP 77/82/88/92 and EZ 72 don\u2019t exist on a real bar. Corrected to true 5-lb plate math."},
+  {d:"JUL 2",t:"Deadlift curve raised",x:"185×5 was very easy the day after a 7-mi ruck. Wk2 jumps to 225; test target ~315–325."},
+  {d:"JUL 1",t:"Conventional deadlift added",x:"Replaces RDL on Legs A. RDL moves to Legs B as a hypertrophy accessory. Wk12 DL test pulls first on Friday."},
+];
+
+// type: A=heavy strength, B=volume. Each ex: progression across 12 weeks (wk 6 deload, wk12 test where relevant)
+const SS=[
+  {id:"pushA",name:"PUSH A",tag:"HEAVY · Bench Focus",day:"Sunday",type:"push",emph:"CHEST + BENCH 215",
+   prep:{c:"5 min rower or bike, easy pace",mob:["Arm circles — 10 fwd / 10 back","T-spine rotations — 8/side","Scapular wall slides — 2×10","Doorway pec stretch — 30s/side"],act:["Band pull-aparts — 2×15","Band external rotation — 2×12/side","Push-ups — 1×10 slow"]},
+   cd:{c:"3–5 min easy walk",s:["Doorway pec — 45s/side","Cross-body shoulder — 30s/side","Triceps overhead — 30s/side"]},
+   ex:[
+    {n:"Barbell Bench Press",r:"Primary · 215 Progression · REBUILT",rpe:"8→9.5",tmp:"Top 1·1·X·0 · BO 3·1·X·0",rst:"3 min top · 2.5 BO",new:false,wu:[{w:"Empty bar",r:"10",n:"Groove"},{w:"95 lb",r:"8",n:""},{w:"135 lb",r:"5",n:""},{w:"155 lb",r:"2",n:"Then top set"}],prog:[{wk:1,l:"165 × 5 × 4",p:"DONE"},{wk:2,l:"170 × 5 × 4",p:"DONE · CEILING"},{wk:3,l:"Top 175 × 3 + 150 × 6 × 3",p:"RPE 8.5 / 8"},{wk:4,l:"Top 180 × 2 + 150 × 6 × 3",p:"RPE 9 / 8"},{wk:5,l:"Top 185 × 2 + 155 × 5 × 3",p:"RPE 9 / 8"},{wk:6,l:"135 × 3 × 3",p:"DELOAD",d:1},{wk:7,l:"Top 185 × 3 + 155 × 6 × 3",p:"RPE 8.5 / 8"},{wk:8,l:"Top 190 × 2 + 160 × 5 × 3",p:"CHECKPOINT"},{wk:9,l:"Top 195 × 2 + 160 × 5 × 3",p:"RPE 9 / 8"},{wk:10,l:"Top 200 × 2 + 165 × 4 × 3",p:"RPE 9 / 8"},{wk:11,l:"Top 205 × 1 + 160 × 3 × 2",p:"OPENER"},{wk:12,l:"Work to 1RM — 215",p:"TEST",t:1}],note:"REBUILT after Wk2 ceiling — 170×5×4 at 3s-eccentric tempo ≈ repping your 190 max; prescription error, not regression. TOP SET: pause every rep, normal eccentric — exactly how you will test. BACK-OFFS: keep the 3s eccentric for chest growth. NO REST-PAUSE — a missed rep is data, rack it. Wk8 (190×2) is the checkpoint: if it moves clean, 215 is live; if it grinds, test day becomes 205–210. Wk12 ramp: 135 / 165 / 185 / 200 → attempt."},
+    {n:"Overhead Press",r:"Compound · Shoulder",rpe:"7→9",tmp:"2·0·X·0",rst:"3 min",new:false,wu:[{w:"Empty bar",r:"10",n:""},{w:"55 lb",r:"5",n:""},{w:"65 lb",r:"3",n:""}],prog:[{wk:1,l:"75 × 6 × 4",p:"RPE 7"},{wk:2,l:"80 × 5 × 4",p:"RPE 7.5"},{wk:3,l:"80 × 6 × 4",p:"RPE 8"},{wk:4,l:"85 × 4 × 4",p:"RPE 8.5"},{wk:5,l:"85 × 5 × 4",p:"RPE 8.5"},{wk:6,l:"50 × 4 × 3",p:"DELOAD",d:1},{wk:7,l:"85 × 5 × 4",p:"RPE 8.5"},{wk:8,l:"90 × 4 × 4",p:"RPE 9"},{wk:9,l:"90 × 4 × 3",p:"RPE 9"},{wk:10,l:"95 × 3 × 3",p:"RPE 9"},{wk:11,l:"95 × 3 × 2",p:"RPE 9.5"},{wk:12,l:"Work to 1RM",p:"TEST",t:1}],note:"Keep the shoulder momentum. Brace hard, glutes tight."},
+    {n:"Incline DB Press",r:"Upper Chest",rpe:"8",tmp:"3·1·X·0",rst:"2 min",new:false,wu:[{w:"25s",r:"10",n:""},{w:"40s",r:"5",n:""}],prog:[{wk:1,l:"50 × 8 × 3",p:"RPE 8"},{wk:2,l:"50 × 9 × 3",p:"RPE 8"},{wk:3,l:"55 × 8 × 3",p:"RPE 8.5"},{wk:4,l:"55 × 9 × 3",p:"RPE 9"},{wk:5,l:"60 × 8 × 3",p:"RPE 9"},{wk:6,l:"35 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"60 × 8 × 3",p:"RPE 9"},{wk:8,l:"60 × 9 × 3",p:"RPE 9"},{wk:9,l:"65 × 8 × 3",p:"RPE 9"},{wk:10,l:"65 × 9 × 3",p:"RPE 9.5"},{wk:11,l:"70 × 8 × 3",p:"RPE 9.5"},{wk:12,l:"70 × 9 × 3",p:"RPE 9.5"}],note:"Per-hand weight. Full stretch at the bottom. Upper-chest priority."},
+    {n:"Close-Grip Bench",r:"Triceps · Arm Focus",rpe:"8",tmp:"3·1·X·0",rst:"2 min",new:false,wu:[{w:"Empty bar",r:"8",n:""},{w:"105 lb",r:"5",n:""}],prog:[{wk:1,l:"125 × 8 × 3",p:"RPE 8"},{wk:2,l:"130 × 8 × 3",p:"RPE 8"},{wk:3,l:"135 × 7 × 3",p:"RPE 8.5"},{wk:4,l:"140 × 7 × 3",p:"RPE 9"},{wk:5,l:"140 × 8 × 3",p:"RPE 9"},{wk:6,l:"85 × 5 × 2",p:"DELOAD",d:1},{wk:7,l:"140 × 8 × 3",p:"RPE 9"},{wk:8,l:"145 × 7 × 3",p:"RPE 9"},{wk:9,l:"150 × 6 × 3",p:"RPE 9"},{wk:10,l:"150 × 7 × 3",p:"RPE 9.5"},{wk:11,l:"155 × 6 × 3",p:"RPE 9.5"},{wk:12,l:"155 × 7 × 3",p:"RPE 9.5"}],note:"Elbows tucked. Builds triceps and bench lockout together."},
+    {n:"Cable Lateral Raise",r:"Side Delt",rpe:"9",tmp:"2·0·1·1",rst:"75s",new:false,wu:[{w:"feeler",r:"15",n:""}],prog:[{wk:1,l:"15 × 12 × 3",p:"RPE 9"},{wk:2,l:"15 × 13 × 3",p:"RPE 9"},{wk:3,l:"17.5 × 12 × 3",p:"RPE 9"},{wk:4,l:"17.5 × 13 × 3",p:"RPE 9"},{wk:5,l:"20 × 11 × 3",p:"RPE 9.5"},{wk:6,l:"10 × 12 × 2",p:"DELOAD",d:1},{wk:7,l:"20 × 12 × 3",p:"RPE 9"},{wk:8,l:"20 × 13 × 3",p:"RPE 9.5"},{wk:9,l:"22.5 × 11 × 3",p:"RPE 9.5"},{wk:10,l:"22.5 × 12 × 3",p:"RPE 9.5"},{wk:11,l:"25 × 11 × 3",p:"RPE 9.5"},{wk:12,l:"25 × 12 × 3",p:"RPE 9.5"}],note:"Low pulley behind opposite leg. Lead with the elbow."},
+    {n:"Overhead Tricep Extension",r:"Long Head · Arm Focus",rpe:"9",tmp:"3·1·1·0",rst:"75s",new:false,wu:[{w:"feeler",r:"15",n:""}],prog:[{wk:1,l:"40 × 12 × 3",p:"RPE 9"},{wk:2,l:"40 × 13 × 3",p:"RPE 9"},{wk:3,l:"45 × 12 × 3",p:"RPE 9"},{wk:4,l:"45 × 13 × 3",p:"RPE 9"},{wk:5,l:"50 × 11 × 3",p:"RPE 9.5"},{wk:6,l:"25 × 12 × 2",p:"DELOAD",d:1},{wk:7,l:"50 × 12 × 3",p:"RPE 9"},{wk:8,l:"50 × 13 × 3",p:"RPE 9.5"},{wk:9,l:"55 × 11 × 3",p:"RPE 9.5"},{wk:10,l:"55 × 12 × 3",p:"RPE 9.5"},{wk:11,l:"60 × 11 × 3",p:"RPE 9.5"},{wk:12,l:"60 × 12 × 3",p:"RPE 9.5"}],note:"Rope, lean forward. Long head only fully stretches overhead."},
+  ]},
+  {id:"pullA",name:"PULL A",tag:"HEAVY · Back + Biceps",day:"Monday",type:"pull",emph:"BACK + ARM FOCUS",
+   prep:{c:"5 min rower, easy pace (primes the back)",mob:["Dead hang — 30s","Cat-cow — 10","Scapular pulls — 2×8","T-spine rotations — 8/side"],act:["Band pull-aparts — 2×15 — DON'T SKIP","Band rows — 2×15","Light face pulls — 2×15 — DON'T SKIP"]},
+   cd:{c:"3–5 min easy walk",s:["Lat stretch — 30s/side","Doorway bicep — 30s/side","Child's pose — 60s"]},
+   ex:[
+    {n:"Lat Pulldown",r:"Primary · Vertical Pull",rpe:"8",tmp:"3·0·X·0",rst:"3 min",new:false,wu:[{w:"80 lb",r:"10",n:""},{w:"110 lb",r:"6",n:""},{w:"130 lb",r:"3",n:""}],prog:[{wk:1,l:"150 × 6 × 4",p:"RPE 8"},{wk:2,l:"155 × 6 × 4",p:"RPE 8"},{wk:3,l:"160 × 6 × 4",p:"RPE 8.5"},{wk:4,l:"165 × 5 × 4",p:"RPE 9"},{wk:5,l:"170 × 5 × 4",p:"RPE 9"},{wk:6,l:"100 × 4 × 3",p:"DELOAD",d:1},{wk:7,l:"170 × 6 × 4",p:"RPE 9"},{wk:8,l:"175 × 5 × 4",p:"RPE 9"},{wk:9,l:"180 × 5 × 4",p:"RPE 9.5"},{wk:10,l:"180 × 6 × 4",p:"RPE 9.5"},{wk:11,l:"185 × 5 × 4",p:"RPE 9.5"},{wk:12,l:"190 × 5 × 4",p:"RPE 9.5"}],note:"Drive elbows to ribs. Pull-up alt: add weight via belt."},
+    {n:"T-Bar Row",r:"Primary · Horizontal",rpe:"8",tmp:"2·0·X·1",rst:"3 min",new:false,wu:[{w:"25 lb",r:"10",n:""},{w:"50 lb",r:"8",n:""},{w:"80 lb",r:"5",n:""}],prog:[{wk:1,l:"110 × 7 × 4",p:"RPE 8"},{wk:2,l:"115 × 7 × 4",p:"RPE 8"},{wk:3,l:"120 × 6 × 4",p:"RPE 8.5"},{wk:4,l:"125 × 6 × 4",p:"RPE 9"},{wk:5,l:"130 × 6 × 4",p:"RPE 9"},{wk:6,l:"75 × 5 × 3",p:"DELOAD",d:1},{wk:7,l:"130 × 7 × 4",p:"RPE 9"},{wk:8,l:"135 × 6 × 4",p:"RPE 9"},{wk:9,l:"140 × 6 × 4",p:"RPE 9.5"},{wk:10,l:"140 × 7 × 4",p:"RPE 9.5"},{wk:11,l:"145 × 6 × 4",p:"RPE 9.5"},{wk:12,l:"150 × 6 × 4",p:"RPE 9.5"}],note:"Chest on pad, drive elbows back, squeeze at the top."},
+    {n:"DB Lawnmower Row",r:"Unilateral Back · REBUILT",rpe:"8→9.5",tmp:"2·1·X·1",rst:"90s",new:false,wu:[{w:"55s",r:"8",n:""}],prog:[{wk:1,l:"80 × 9 × 3",p:"DONE · CEILING"},{wk:2,l:"75 × 8 × 3",p:"RPE 8"},{wk:3,l:"75 × 9 × 3",p:"RPE 8.5"},{wk:4,l:"75 × 10 × 3",p:"RPE 9"},{wk:5,l:"80 × 8 × 3",p:"RPE 9"},{wk:6,l:"55 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"80 × 9 × 3",p:"RPE 8.5"},{wk:8,l:"80 × 10 × 3",p:"RPE 9"},{wk:9,l:"85 × 8 × 3",p:"RPE 9"},{wk:10,l:"85 × 9 × 3",p:"RPE 9.5"},{wk:11,l:"85 × 10 × 3",p:"RPE 9.5"},{wk:12,l:"90 × 8 × 3",p:"RPE 9.5"}],note:"Per-hand weight. Hips square, no twist. RECALIBRATED after Wk1 — 80×9 was a last-rep grinder (RPE ~10, not 8). Rep-led progression: 5-lb DB jumps are ~6–7% at this range, too coarse to jump weekly. Add reps within a weight, then step up."},
+    {n:"EZ Bar Curl",r:"Biceps · Arm Focus",rpe:"8",tmp:"2·0·X·1",rst:"90s",new:false,wu:[{w:"Bar (25)",r:"10",n:""},{w:"50 lb",r:"5",n:""}],prog:[{wk:1,l:"70 × 8 × 3",p:"RPE 8"},{wk:2,l:"70 × 9 × 3",p:"RPE 8.5"},{wk:3,l:"75 × 7 × 3",p:"RPE 9"},{wk:4,l:"75 × 8 × 3",p:"RPE 9"},{wk:5,l:"80 × 7 × 3",p:"RPE 9"},{wk:6,l:"45 × 6 × 2",p:"DELOAD",d:1},{wk:7,l:"80 × 8 × 3",p:"RPE 9"},{wk:8,l:"80 × 9 × 3",p:"RPE 9"},{wk:9,l:"85 × 7 × 3",p:"RPE 9.5"},{wk:10,l:"85 × 8 × 3",p:"RPE 9.5"},{wk:11,l:"90 × 7 × 3",p:"RPE 9.5"},{wk:12,l:"90 × 8 × 3",p:"RPE 9.5"}],note:"25 lb bar + plates. Strict, no body English."},
+    {n:"Incline DB Curl",r:"Biceps Stretch · Arm Focus",rpe:"9",tmp:"3·0·1·1",rst:"75s",new:true,wu:[{w:"12s",r:"10",n:""}],prog:[{wk:1,l:"20 × 10 × 3",p:"RPE 9"},{wk:2,l:"20 × 11 × 3",p:"RPE 9"},{wk:3,l:"22.5 × 9 × 3",p:"RPE 9"},{wk:4,l:"22.5 × 10 × 3",p:"RPE 9"},{wk:5,l:"25 × 9 × 3",p:"RPE 9.5"},{wk:6,l:"12.5 × 10 × 2",p:"DELOAD",d:1},{wk:7,l:"25 × 10 × 3",p:"RPE 9"},{wk:8,l:"25 × 11 × 3",p:"RPE 9.5"},{wk:9,l:"27.5 × 9 × 3",p:"RPE 9.5"},{wk:10,l:"27.5 × 10 × 3",p:"RPE 9.5"},{wk:11,l:"30 × 9 × 3",p:"RPE 9.5"},{wk:12,l:"30 × 10 × 3",p:"RPE 9.5"}],note:"NEW. Lie back on incline, arms hang straight — deepest bicep stretch. Per-hand weight."},
+    {n:"Face Pull",r:"Rear Delt + Cuff",rpe:"8",tmp:"2·1·1·1",rst:"60s",new:false,wu:[],prog:[{wk:1,l:"40 × 17 × 3",p:"RPE 8"},{wk:2,l:"40 × 18 × 3",p:"RPE 8"},{wk:3,l:"45 × 17 × 3",p:"RPE 8"},{wk:4,l:"45 × 18 × 3",p:"RPE 8"},{wk:5,l:"50 × 17 × 3",p:"RPE 8"},{wk:6,l:"25 × 12 × 2",p:"DELOAD",d:1},{wk:7,l:"50 × 17 × 3",p:"RPE 8"},{wk:8,l:"50 × 18 × 3",p:"RPE 8"},{wk:9,l:"55 × 17 × 3",p:"RPE 8.5"},{wk:10,l:"55 × 18 × 3",p:"RPE 8.5"},{wk:11,l:"55 × 19 × 3",p:"RPE 8.5"},{wk:12,l:"60 × 17 × 3",p:"RPE 8.5"}],note:"Non-negotiable, every pull day. Pull to ears, externally rotate."},
+  ]},
+  {id:"legsA",name:"LEGS A",tag:"HEAVY · Squat + Deadlift",day:"Tuesday",type:"legs",emph:"KEEP GROWING",
+   prep:{c:"5 min bike, easy pace",mob:["Leg swings — 10 fwd + 10 lat/leg","Hip circles — 10/direction","Deep squat hold — 30s ×2","Ankle rocks — 10/side","World's greatest stretch — 4/side","Walking knee hugs — 10 yds"],act:["Glute bridges — 2×12","Bodyweight squats — 2×10","Monster walks — 2×10/side"]},
+   cd:{c:"5 min easy walk",s:["Couch stretch — 60s/side","Pigeon — 60s/side","Hamstring — 30s/side","Calf wall — 30s/side"]},
+   ex:[
+    {n:"Back Squat",r:"Primary · Knee + Hip",rpe:"7→9",tmp:"3·1·X·0",rst:"3–4 min",new:false,wu:[{w:"Empty bar",r:"10",n:"Pause bottom"},{w:"95 lb",r:"5",n:""},{w:"125 lb",r:"3",n:""},{w:"145 lb",r:"1",n:""}],prog:[{wk:1,l:"155 × 5 × 4",p:"RPE 7"},{wk:2,l:"160 × 5 × 4",p:"RPE 7.5"},{wk:3,l:"165 × 5 × 4",p:"RPE 8"},{wk:4,l:"170 × 4 × 4",p:"RPE 8"},{wk:5,l:"175 × 4 × 4",p:"RPE 8.5"},{wk:6,l:"110 × 3 × 3",p:"DELOAD",d:1},{wk:7,l:"175 × 4 × 4",p:"RPE 8.5"},{wk:8,l:"180 × 4 × 4",p:"RPE 9"},{wk:9,l:"185 × 3 × 3",p:"RPE 9"},{wk:10,l:"190 × 3 × 3",p:"RPE 9.5"},{wk:11,l:"195 × 2 × 2",p:"RPE 9.5"},{wk:12,l:"Work to 1RM",p:"TEST",t:1}],note:"Built from tested 200. Pause at the bottom, drive through heels."},
+    {n:"Conventional Deadlift",r:"Primary · Hip Hinge · NEW",rpe:"6→9.5",tmp:"1·0·X·0",rst:"3–4 min",new:true,wu:[{w:"Empty bar",r:"10",n:"Groove"},{w:"135 lb",r:"5",n:""},{w:"185 lb",r:"3",n:""},{w:"205 lb",r:"1",n:"Wk4+: add ~90% single"}],prog:[{wk:1,l:"185 × 5 × 3",p:"DONE · EASY"},{wk:2,l:"225 × 5 × 3",p:"RPE 6–7"},{wk:3,l:"245 × 5 × 3",p:"RPE 7.5"},{wk:4,l:"255 × 4 × 3",p:"RPE 8"},{wk:5,l:"265 × 4 × 3",p:"RPE 8.5"},{wk:6,l:"155 × 5 × 2",p:"DELOAD",d:1},{wk:7,l:"265 × 4 × 3",p:"RPE 8"},{wk:8,l:"280 × 3 × 3",p:"RPE 8.5"},{wk:9,l:"290 × 3 × 2",p:"RPE 9"},{wk:10,l:"300 × 2 × 2",p:"RPE 9"},{wk:11,l:"310 × 2 × 1",p:"RPE 9.5"},{wk:12,l:"1RM test (Fri/Legs B)",p:"TEST",t:1}],note:"RECALIBRATED after Wk1 — 185×5 was very easy pulled the day after a 7-mi/3,900-ft ruck. Wk2 first set at 225 is the feeler: RPE ≤6 shifts the back half up again; an honest grind flattens it. From the floor, reset each rep, no bounce, neutral spine, drive through the floor. NOT slow-eccentric like RDL. Test Wk12 on Legs B (Fri), pulled FIRST for a fresh max."},
+    {n:"Lying Leg Curl",r:"Hamstring",rpe:"9",tmp:"2·1·1·1",rst:"90s",new:false,wu:[{w:"70 lb",r:"10",n:""}],prog:[{wk:1,l:"110 × 10 × 3",p:"RPE 8.5"},{wk:2,l:"115 × 9 × 3",p:"RPE 9"},{wk:3,l:"120 × 9 × 3",p:"RPE 9"},{wk:4,l:"125 × 9 × 3",p:"RPE 9"},{wk:5,l:"130 × 8 × 3",p:"RPE 9.5"},{wk:6,l:"75 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"130 × 9 × 3",p:"RPE 9"},{wk:8,l:"130 × 10 × 3",p:"RPE 9.5"},{wk:9,l:"135 × 9 × 3",p:"RPE 9.5"},{wk:10,l:"140 × 9 × 3",p:"RPE 9.5"},{wk:11,l:"140 × 10 × 3",p:"RPE 9.5"},{wk:12,l:"145 × 9 × 3",p:"RPE 9.5"}],note:"Direct hamstring isolation, paired with the new deadlift work."},
+    {n:"Bulgarian Split Squat",r:"Unilateral Quad/Glute",rpe:"8",tmp:"2·1·X·0",rst:"90s",new:false,wu:[{w:"BW",r:"8/leg",n:""}],prog:[{wk:1,l:"30 × 8 × 3",p:"RPE 8"},{wk:2,l:"30 × 9 × 3",p:"RPE 8.5"},{wk:3,l:"35 × 8 × 3",p:"RPE 8.5"},{wk:4,l:"35 × 9 × 3",p:"RPE 9"},{wk:5,l:"40 × 8 × 3",p:"RPE 9"},{wk:6,l:"20 × 6 × 2",p:"DELOAD",d:1},{wk:7,l:"40 × 8 × 3",p:"RPE 9"},{wk:8,l:"40 × 9 × 3",p:"RPE 9"},{wk:9,l:"45 × 8 × 3",p:"RPE 9.5"},{wk:10,l:"45 × 9 × 3",p:"RPE 9.5"},{wk:11,l:"50 × 8 × 3",p:"RPE 9.5"},{wk:12,l:"50 × 9 × 3",p:"RPE 9.5"}],note:"Per-hand weight. Front foot 2–3 ft from bench."},
+    {n:"Smith Calf Raise",r:"Gastrocnemius",rpe:"9",tmp:"2·2·1·0",rst:"60s",new:false,wu:[{w:"light",r:"15",n:""}],prog:[{wk:1,l:"120 × 9 × 4",p:"RPE 9"},{wk:2,l:"125 × 9 × 4",p:"RPE 9"},{wk:3,l:"130 × 9 × 4",p:"RPE 9"},{wk:4,l:"135 × 9 × 4",p:"RPE 9.5"},{wk:5,l:"140 × 9 × 4",p:"RPE 9.5"},{wk:6,l:"85 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"140 × 9 × 4",p:"RPE 9"},{wk:8,l:"145 × 9 × 4",p:"RPE 9.5"},{wk:9,l:"150 × 9 × 4",p:"RPE 9.5"},{wk:10,l:"155 × 9 × 4",p:"RPE 9.5"},{wk:11,l:"160 × 9 × 4",p:"RPE 9.5"},{wk:12,l:"165 × 9 × 4",p:"RPE 9.5"}],note:"Smith bar ~20 lb. 2s pause at bottom stretch."},
+  ]},
+  {id:"pushB",name:"PUSH B",tag:"VOLUME · Chest Emphasis",day:"Wednesday",type:"push",emph:"CHEST LEADS",
+   prep:{c:"5 min bike or rower, easy pace",mob:["Arm circles — 10/direction","T-spine rotations — 8/side","Doorway pec stretch — 30s/side","Band pass-throughs — 2×10"],act:["Band pull-aparts — 2×15","Band Y-T-W — 1×8 each","Light DB press — 1×12"]},
+   cd:{c:"3–5 min easy walk",s:["Doorway pec — 45s/side","Cross-body shoulder — 30s/side","Tricep overhead — 30s/side"]},
+   ex:[
+    {n:"Incline DB Press",r:"Upper Chest · LEADS",rpe:"8",tmp:"3·1·X·0",rst:"2 min",new:false,wu:[{w:"25s",r:"10",n:""},{w:"40s",r:"5",n:""}],prog:[{wk:1,l:"50 × 9 × 4",p:"RPE 8"},{wk:2,l:"50 × 10 × 4",p:"RPE 8.5"},{wk:3,l:"55 × 9 × 4",p:"RPE 9"},{wk:4,l:"55 × 10 × 4",p:"RPE 9"},{wk:5,l:"60 × 9 × 4",p:"RPE 9"},{wk:6,l:"35 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"60 × 9 × 4",p:"RPE 9"},{wk:8,l:"60 × 10 × 4",p:"RPE 9.5"},{wk:9,l:"65 × 9 × 4",p:"RPE 9.5"},{wk:10,l:"65 × 10 × 4",p:"RPE 9.5"},{wk:11,l:"70 × 9 × 4",p:"RPE 9.5"},{wk:12,l:"70 × 10 × 4",p:"RPE 9.5"}],note:"Leads the day. Upper-chest priority. Full stretch, 3s eccentric."},
+    {n:"Flat DB Press",r:"Mid Chest",rpe:"8",tmp:"2·1·X·0",rst:"2 min",new:true,wu:[{w:"35s",r:"8",n:""}],prog:[{wk:1,l:"50 × 10 × 3",p:"RPE 8"},{wk:2,l:"55 × 9 × 3",p:"RPE 8.5"},{wk:3,l:"55 × 10 × 3",p:"RPE 9"},{wk:4,l:"60 × 9 × 3",p:"RPE 9"},{wk:5,l:"60 × 10 × 3",p:"RPE 9"},{wk:6,l:"35 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"60 × 10 × 3",p:"RPE 9"},{wk:8,l:"65 × 9 × 3",p:"RPE 9.5"},{wk:9,l:"65 × 10 × 3",p:"RPE 9.5"},{wk:10,l:"70 × 9 × 3",p:"RPE 9.5"},{wk:11,l:"70 × 10 × 3",p:"RPE 9.5"},{wk:12,l:"75 × 9 × 3",p:"RPE 9.5"}],note:"NEW. Adds chest volume from a different angle than Push A barbell. Per-hand."},
+    {n:"Pec Deck / Cable Fly",r:"Chest Isolation",rpe:"9",tmp:"2·1·1·1",rst:"75s",new:false,wu:[{w:"feeler",r:"15",n:""}],prog:[{wk:1,l:"40 × 13 × 3",p:"RPE 9"},{wk:2,l:"45 × 12 × 3",p:"RPE 9"},{wk:3,l:"45 × 13 × 3",p:"RPE 9"},{wk:4,l:"50 × 12 × 3",p:"RPE 9"},{wk:5,l:"50 × 13 × 3",p:"RPE 9.5"},{wk:6,l:"30 × 12 × 2",p:"DELOAD",d:1},{wk:7,l:"50 × 13 × 3",p:"RPE 9"},{wk:8,l:"55 × 12 × 3",p:"RPE 9.5"},{wk:9,l:"55 × 13 × 3",p:"RPE 9.5"},{wk:10,l:"60 × 12 × 3",p:"RPE 9.5"},{wk:11,l:"60 × 13 × 3",p:"RPE 9.5"},{wk:12,l:"65 × 12 × 3",p:"RPE 9.5"}],note:"Squeeze hard at peak. 2s eccentric."},
+    {n:"Seated DB Shoulder Press",r:"Shoulder Volume",rpe:"8",tmp:"2·0·X·0",rst:"2 min",new:false,wu:[{w:"20s",r:"10",n:""}],prog:[{wk:1,l:"35 × 9 × 3",p:"RPE 8"},{wk:2,l:"40 × 9 × 3",p:"RPE 8.5"},{wk:3,l:"40 × 10 × 3",p:"RPE 9"},{wk:4,l:"45 × 9 × 3",p:"RPE 9"},{wk:5,l:"45 × 10 × 3",p:"RPE 9"},{wk:6,l:"25 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"45 × 10 × 3",p:"RPE 9"},{wk:8,l:"50 × 9 × 3",p:"RPE 9.5"},{wk:9,l:"50 × 10 × 3",p:"RPE 9.5"},{wk:10,l:"55 × 9 × 3",p:"RPE 9.5"},{wk:11,l:"55 × 10 × 3",p:"RPE 9.5"},{wk:12,l:"60 × 9 × 3",p:"RPE 9.5"}],note:"Per hand. Back supported. Neutral grip if shoulders cranky."},
+    {n:"DB Lateral Raise",r:"Side Delt Volume",rpe:"9",tmp:"2·0·1·1",rst:"60s",new:false,wu:[{w:"8s",r:"12",n:""}],prog:[{wk:1,l:"15 × 13 × 4",p:"RPE 9"},{wk:2,l:"15 × 14 × 4",p:"RPE 9"},{wk:3,l:"17.5 × 12 × 4",p:"RPE 9"},{wk:4,l:"17.5 × 13 × 4",p:"RPE 9.5"},{wk:5,l:"20 × 12 × 4",p:"RPE 9.5"},{wk:6,l:"7.5 × 12 × 2",p:"DELOAD",d:1},{wk:7,l:"20 × 13 × 4",p:"RPE 9"},{wk:8,l:"20 × 14 × 4",p:"RPE 9.5"},{wk:9,l:"22.5 × 12 × 4",p:"RPE 9.5"},{wk:10,l:"22.5 × 13 × 4",p:"RPE 9.5"},{wk:11,l:"25 × 12 × 4",p:"RPE 9.5"},{wk:12,l:"25 × 13 × 4",p:"RPE 9.5"}],note:"Lighter than you think. Lead with elbow, slight forward lean."},
+    {n:"Tricep Pushdown (Rope)",r:"Triceps · Arm Focus",rpe:"9",tmp:"2·0·1·1",rst:"60s",new:false,wu:[{w:"feeler",r:"15",n:""}],prog:[{wk:1,l:"50 × 11 × 4",p:"RPE 9"},{wk:2,l:"55 × 11 × 4",p:"RPE 9"},{wk:3,l:"55 × 12 × 4",p:"RPE 9"},{wk:4,l:"60 × 11 × 4",p:"RPE 9"},{wk:5,l:"60 × 12 × 4",p:"RPE 9.5"},{wk:6,l:"35 × 10 × 2",p:"DELOAD",d:1},{wk:7,l:"60 × 12 × 4",p:"RPE 9"},{wk:8,l:"65 × 11 × 4",p:"RPE 9.5"},{wk:9,l:"65 × 12 × 4",p:"RPE 9.5"},{wk:10,l:"70 × 11 × 4",p:"RPE 9.5"},{wk:11,l:"70 × 12 × 4",p:"RPE 9.5"},{wk:12,l:"75 × 11 × 4",p:"RPE 9.5"}],note:"Spread the rope at the bottom. Full lockout."},
+  ]},
+  {id:"pullB",name:"PULL B",tag:"VOLUME · Width + Arms",day:"Thursday",type:"pull",emph:"BACK WIDTH + ARMS",
+   prep:{c:"5 min rower, easy pace",mob:["Dead hang — 30s","Scapular pulls — 2×8","Cat-cow — 10","T-spine rotations — 8/side"],act:["Band pull-aparts — 2×15 — DON'T SKIP","Band rows — 2×15","Light face pulls — 2×15 — DON'T SKIP"]},
+   cd:{c:"3–5 min easy walk",s:["Lat stretch — 30s/side","Bicep doorway — 30s/side","Child's pose — 60s"]},
+   ex:[
+    {n:"Cable Row (Wide Grip)",r:"Primary · Mid Back",rpe:"8",tmp:"2·1·X·1",rst:"2 min",new:false,wu:[{w:"80 lb",r:"10",n:""},{w:"115 lb",r:"6",n:""}],prog:[{wk:1,l:"150 × 9 × 4",p:"RPE 8"},{wk:2,l:"155 × 9 × 4",p:"RPE 8.5"},{wk:3,l:"160 × 8 × 4",p:"RPE 9"},{wk:4,l:"165 × 8 × 4",p:"RPE 9"},{wk:5,l:"170 × 8 × 4",p:"RPE 9"},{wk:6,l:"100 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"170 × 9 × 4",p:"RPE 9"},{wk:8,l:"175 × 8 × 4",p:"RPE 9.5"},{wk:9,l:"180 × 8 × 4",p:"RPE 9.5"},{wk:10,l:"185 × 8 × 4",p:"RPE 9.5"},{wk:11,l:"190 × 7 × 4",p:"RPE 9.5"},{wk:12,l:"190 × 9 × 4",p:"RPE 9.5"}],note:"Drive elbows wide. Rhomboids and mid traps."},
+    {n:"Lat Pulldown (Close Underhand)",r:"Lat Width",rpe:"8",tmp:"3·1·1·0",rst:"2 min",new:false,wu:[{w:"70 lb",r:"10",n:""},{w:"100 lb",r:"5",n:""}],prog:[{wk:1,l:"130 × 9 × 4",p:"RPE 8"},{wk:2,l:"135 × 9 × 4",p:"RPE 8.5"},{wk:3,l:"140 × 8 × 4",p:"RPE 9"},{wk:4,l:"145 × 8 × 4",p:"RPE 9"},{wk:5,l:"150 × 8 × 4",p:"RPE 9"},{wk:6,l:"90 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"150 × 9 × 4",p:"RPE 9"},{wk:8,l:"155 × 8 × 4",p:"RPE 9.5"},{wk:9,l:"160 × 8 × 4",p:"RPE 9.5"},{wk:10,l:"160 × 9 × 4",p:"RPE 9.5"},{wk:11,l:"165 × 8 × 4",p:"RPE 9.5"},{wk:12,l:"170 × 8 × 4",p:"RPE 9.5"}],note:"Underhand close grip. Pull to navel, lean back slightly."},
+    {n:"Single-Arm Cable Row",r:"Unilateral Back",rpe:"9",tmp:"2·1·1·1",rst:"75s",new:false,wu:[{w:"light",r:"10/side",n:""}],prog:[{wk:1,l:"60 × 11 × 3",p:"RPE 9"},{wk:2,l:"65 × 11 × 3",p:"RPE 9"},{wk:3,l:"65 × 12 × 3",p:"RPE 9"},{wk:4,l:"70 × 11 × 3",p:"RPE 9"},{wk:5,l:"70 × 12 × 3",p:"RPE 9.5"},{wk:6,l:"40 × 10 × 2",p:"DELOAD",d:1},{wk:7,l:"70 × 12 × 3",p:"RPE 9"},{wk:8,l:"75 × 11 × 3",p:"RPE 9.5"},{wk:9,l:"75 × 12 × 3",p:"RPE 9.5"},{wk:10,l:"80 × 11 × 3",p:"RPE 9.5"},{wk:11,l:"80 × 12 × 3",p:"RPE 9.5"},{wk:12,l:"85 × 11 × 3",p:"RPE 9.5"}],note:"Per-arm weight. Full reach forward, slight rotation at top."},
+    {n:"Hammer Curl",r:"Brachialis · Arm Focus",rpe:"9",tmp:"2·0·X·1",rst:"60s",new:false,wu:[{w:"15s",r:"10",n:""}],prog:[{wk:1,l:"30 × 11 × 3",p:"RPE 9"},{wk:2,l:"30 × 12 × 3",p:"RPE 9"},{wk:3,l:"35 × 10 × 3",p:"RPE 9"},{wk:4,l:"35 × 11 × 3",p:"RPE 9"},{wk:5,l:"40 × 10 × 3",p:"RPE 9.5"},{wk:6,l:"20 × 10 × 2",p:"DELOAD",d:1},{wk:7,l:"40 × 11 × 3",p:"RPE 9"},{wk:8,l:"40 × 12 × 3",p:"RPE 9.5"},{wk:9,l:"45 × 10 × 3",p:"RPE 9.5"},{wk:10,l:"45 × 11 × 3",p:"RPE 9.5"},{wk:11,l:"50 × 10 × 3",p:"RPE 9.5"},{wk:12,l:"50 × 11 × 3",p:"RPE 9.5"}],note:"Per-hand. Neutral grip throughout. Builds arm thickness."},
+    {n:"Preacher Curl",r:"Bicep Peak · Arm Focus",rpe:"9",tmp:"3·1·1·1",rst:"75s",new:false,wu:[{w:"bar (25)",r:"10",n:""}],prog:[{wk:1,l:"60 × 11 × 3",p:"RPE 9"},{wk:2,l:"65 × 11 × 3",p:"RPE 9"},{wk:3,l:"65 × 12 × 3",p:"RPE 9"},{wk:4,l:"70 × 11 × 3",p:"RPE 9"},{wk:5,l:"70 × 12 × 3",p:"RPE 9.5"},{wk:6,l:"40 × 10 × 2",p:"DELOAD",d:1},{wk:7,l:"70 × 12 × 3",p:"RPE 9"},{wk:8,l:"75 × 11 × 3",p:"RPE 9.5"},{wk:9,l:"75 × 12 × 3",p:"RPE 9.5"},{wk:10,l:"80 × 11 × 3",p:"RPE 9.5"},{wk:11,l:"80 × 12 × 3",p:"RPE 9.5"},{wk:12,l:"85 × 11 × 3",p:"RPE 9.5"}],note:"25 lb bar + plates. Slow 3s eccentric, stop before lockout."},
+    {n:"Face Pull",r:"Rear Delt + Cuff",rpe:"8",tmp:"2·1·1·1",rst:"60s",new:false,wu:[],prog:[{wk:1,l:"40 × 17 × 3",p:"RPE 8"},{wk:2,l:"40 × 18 × 3",p:"RPE 8"},{wk:3,l:"45 × 17 × 3",p:"RPE 8"},{wk:4,l:"45 × 18 × 3",p:"RPE 8"},{wk:5,l:"50 × 17 × 3",p:"RPE 8"},{wk:6,l:"25 × 12 × 2",p:"DELOAD",d:1},{wk:7,l:"50 × 17 × 3",p:"RPE 8"},{wk:8,l:"50 × 18 × 3",p:"RPE 8"},{wk:9,l:"55 × 17 × 3",p:"RPE 8.5"},{wk:10,l:"55 × 18 × 3",p:"RPE 8.5"},{wk:11,l:"55 × 19 × 3",p:"RPE 8.5"},{wk:12,l:"60 × 17 × 3",p:"RPE 8.5"}],note:"Every pull day. No exceptions. Pull to ears."},
+  ]},
+  {id:"legsB",name:"LEGS B",tag:"VOLUME · Quad Focus",day:"Friday",type:"legs",emph:"KEEP GROWING",
+   prep:{c:"5 min bike, easy pace",mob:["Leg swings — 10 fwd + 10 lat/leg","Deep squat hold — 30s","Ankle rocks — 10/side","Hip circles — 10/direction","Walking knee hugs — 10 yds"],act:["Glute bridges — 2×12","Bodyweight squats — 2×10","Monster walks — 2×10/side"]},
+   cd:{c:"5 min easy walk (mandatory)",s:["Couch stretch — 60s/side","Pigeon — 60s/side","Hamstring — 30s/side","Foam roll quads + IT band — 60s/side"]},
+   ex:[
+    {n:"Hack Squat",r:"Primary · Quad · LEADS",rpe:"8→9",tmp:"3·1·X·0",rst:"2.5 min",new:false,wu:[{w:"90 plates",r:"10",n:""},{w:"140",r:"4",n:""},{w:"170",r:"2",n:"Ramp"}],prog:[{wk:1,l:"190 × 11 × 4",p:"RPE 8"},{wk:2,l:"200 × 11 × 4",p:"RPE 8.5"},{wk:3,l:"210 × 10 × 4",p:"RPE 9"},{wk:4,l:"220 × 10 × 4",p:"RPE 9"},{wk:5,l:"230 × 9 × 4",p:"RPE 9.5"},{wk:6,l:"140 × 10 × 2",p:"DELOAD",d:1},{wk:7,l:"230 × 10 × 4",p:"RPE 9"},{wk:8,l:"240 × 9 × 4",p:"RPE 9.5"},{wk:9,l:"250 × 9 × 4",p:"RPE 9.5"},{wk:10,l:"260 × 8 × 4",p:"RPE 9.5"},{wk:11,l:"270 × 8 × 4",p:"RPE 9.5"},{wk:12,l:"Work to 1RM",p:"TEST",t:1}],note:"Plates only (sled ignored). Leads the day. Full depth, thighs parallel. Built from tested 280."},
+    {n:"Leg Extension",r:"Quad Isolation",rpe:"9",tmp:"2·1·1·1",rst:"75s",new:false,wu:[{w:"90 lb",r:"12",n:""}],prog:[{wk:1,l:"155 × 13 × 3",p:"RPE 9"},{wk:2,l:"160 × 13 × 3",p:"RPE 9"},{wk:3,l:"170 × 12 × 3",p:"RPE 9"},{wk:4,l:"180 × 12 × 3",p:"RPE 9.5"},{wk:5,l:"190 × 11 × 3",p:"RPE 9.5"},{wk:6,l:"115 × 10 × 2",p:"DELOAD",d:1},{wk:7,l:"190 × 12 × 3",p:"RPE 9"},{wk:8,l:"195 × 12 × 3",p:"RPE 9.5"},{wk:9,l:"205 × 11 × 3",p:"RPE 9.5"},{wk:10,l:"210 × 11 × 3",p:"RPE 9.5"},{wk:11,l:"215 × 11 × 3",p:"RPE 9.5"},{wk:12,l:"220 × 11 × 3",p:"RPE 9.5"}],note:"MOVED BEFORE LUNGES — your fix. Squeeze at top. Last set drop-set optional."},
+    {n:"Walking DB Lunges",r:"Functional Leg",rpe:"8",tmp:"2·0·X·0",rst:"2 min",new:false,wu:[{w:"BW",r:"10/leg",n:""}],prog:[{wk:1,l:"30 × 10/leg × 3",p:"RPE 8"},{wk:2,l:"30 × 11/leg × 3",p:"RPE 8.5"},{wk:3,l:"35 × 10/leg × 3",p:"RPE 8.5"},{wk:4,l:"35 × 11/leg × 3",p:"RPE 9"},{wk:5,l:"40 × 10/leg × 3",p:"RPE 9"},{wk:6,l:"20 × 8/leg × 2",p:"DELOAD",d:1},{wk:7,l:"40 × 10/leg × 3",p:"RPE 9"},{wk:8,l:"40 × 11/leg × 3",p:"RPE 9.5"},{wk:9,l:"45 × 10/leg × 3",p:"RPE 9.5"},{wk:10,l:"45 × 11/leg × 3",p:"RPE 9.5"},{wk:11,l:"50 × 10/leg × 3",p:"RPE 9.5"},{wk:12,l:"50 × 11/leg × 3",p:"RPE 9.5"}],note:"Per-hand weight. 2–2.5 ft stride. ~20–25 ft per set — NOT a full court."},
+    {n:"Romanian Deadlift",r:"Hip Hinge · Hamstring Hypertrophy · NEW",rpe:"8→9.5",tmp:"3·1·X·0",rst:"2.5 min",new:true,wu:[{w:"Empty bar",r:"10",n:"Hinge groove"},{w:"95 lb",r:"8",n:""}],prog:[{wk:1,l:"135 × 9 × 3",p:"RPE 8"},{wk:2,l:"140 × 9 × 3",p:"RPE 8"},{wk:3,l:"145 × 8 × 3",p:"RPE 8.5"},{wk:4,l:"150 × 8 × 3",p:"RPE 9"},{wk:5,l:"155 × 8 × 3",p:"RPE 9"},{wk:6,l:"95 × 8 × 2",p:"DELOAD",d:1},{wk:7,l:"155 × 9 × 3",p:"RPE 9"},{wk:8,l:"160 × 8 × 3",p:"RPE 9"},{wk:9,l:"165 × 8 × 3",p:"RPE 9.5"},{wk:10,l:"170 × 8 × 3",p:"RPE 9.5"},{wk:11,l:"175 × 7 × 3",p:"RPE 9.5"},{wk:12,l:"Conv DL 1RM — pull FIRST",p:"TEST",t:1}],note:"MOVED HERE from Legs A — now a hypertrophy accessory since conventional deadlift is the primary heavy hinge. Higher reps (8–9), slow 3s eccentric, soft knee, hinge at the hip, bar close to legs. WK12: skip RDL — this slot is the conventional deadlift 1RM test, pulled FIRST in the session (before the hack squat test). Trim accessories as needed that day."},
+    {n:"Lying Leg Curl",r:"Hamstring Volume",rpe:"9",tmp:"2·1·1·1",rst:"75s",new:false,wu:[{w:"60 lb",r:"12",n:""}],prog:[{wk:1,l:"100 × 13 × 3",p:"RPE 9"},{wk:2,l:"105 × 13 × 3",p:"RPE 9"},{wk:3,l:"110 × 12 × 3",p:"RPE 9"},{wk:4,l:"115 × 12 × 3",p:"RPE 9.5"},{wk:5,l:"120 × 11 × 3",p:"RPE 9.5"},{wk:6,l:"70 × 10 × 2",p:"DELOAD",d:1},{wk:7,l:"120 × 12 × 3",p:"RPE 9"},{wk:8,l:"125 × 12 × 3",p:"RPE 9.5"},{wk:9,l:"130 × 11 × 3",p:"RPE 9.5"},{wk:10,l:"135 × 11 × 3",p:"RPE 9.5"},{wk:11,l:"140 × 11 × 3",p:"RPE 9.5"},{wk:12,l:"145 × 11 × 3",p:"RPE 9.5"}],note:"Higher reps than Legs A. Same muscle, different stimulus."},
+    {n:"Seated Calf Raise",r:"Soleus",rpe:"9",tmp:"1·2·1·0",rst:"60s",new:false,wu:[{w:"light",r:"15",n:""}],prog:[{wk:1,l:"150 × 13 × 4",p:"RPE 9"},{wk:2,l:"155 × 13 × 4",p:"RPE 9"},{wk:3,l:"165 × 12 × 4",p:"RPE 9"},{wk:4,l:"175 × 12 × 4",p:"RPE 9.5"},{wk:5,l:"185 × 11 × 4",p:"RPE 9.5"},{wk:6,l:"115 × 10 × 2",p:"DELOAD",d:1},{wk:7,l:"185 × 12 × 4",p:"RPE 9"},{wk:8,l:"190 × 12 × 4",p:"RPE 9.5"},{wk:9,l:"200 × 11 × 4",p:"RPE 9.5"},{wk:10,l:"205 × 11 × 4",p:"RPE 9.5"},{wk:11,l:"210 × 11 × 4",p:"RPE 9.5"},{wk:12,l:"215 × 11 × 4",p:"RPE 9.5"}],note:"Seated targets soleus. Slow concentric, 2s pause at stretch."},
+  ]},
+];
+
+// Program starts Week 1 · Day 1 = Sunday June 28 2026 (Push A). Weeks run Sun–Sat.
+const PROG_START=new Date(2026,5,28);
+const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'],MONS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function rawWeek(){const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.floor((today-PROG_START)/86400000/7)+1}
+const RAW_WK=rawWeek();
+const CUR_WK=RAW_WK<1?1:RAW_WK>12?12:RAW_WK;
+const IN_BLOCK=RAW_WK>=1&&RAW_WK<=12;
+const TODAY_SI=(new Date().getDay()===6)?-1:new Date().getDay();
+let wk=CUR_WK, si=(IN_BLOCK&&TODAY_SI>=0?TODAY_SI:0), oe=-1, po=false, co=false;
+const done=new Set();
+/*HELPERS-START*/
+const BARS={'Barbell Bench Press':45,'Overhead Press':45,'Close-Grip Bench':45,'Back Squat':45,'Conventional Deadlift':45,'Romanian Deadlift':45,'EZ Bar Curl':30,'Preacher Curl':25};
+const r5=v=>Math.round(v/5)*5;
+function parseRx(l){const m=String(l).trim().match(/^(\d+(?:\.\d+)?)\s*×\s*(\d+)(\/leg)?\s*×\s*(\d+)$/);return m?{w:+m[1],r:+m[2],leg:!!m[3],s:+m[4]}:null}
+function parseTop(l){const m=String(l).trim().match(/^Top\s+(\d+(?:\.\d+)?)\s*×\s*(\d+)\s*\+\s*(\d+(?:\.\d+)?)\s*×\s*(\d+)\s*×\s*(\d+)$/);return m?{tw:+m[1],tr:+m[2],bw:+m[3],br:+m[4],bs:+m[5]}:null}
+function restSecs(rst){const m=String(rst).match(/(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*(min|s)/);if(!m)return 120;let v=+m[1];if(m[2])v=(v+ +m[2])/2;return Math.round(m[3]==='min'?v*60:v)}
+function restSecsBO(rst){const m=String(rst).match(/top\s*[·,]?\s*(\d+(?:\.\d+)?)/i);return m?Math.round(+m[1]*60):null}
+function decomp(side){const P=[45,35,25,10,5,2.5];let rem=side,out=[];for(const p of P){while(rem>=p-0.01){out.push(p);rem-=p}}return rem<0.01&&out.length?out.join('+'):null}
+function platesLine(e,W){if(!W)return'';if(e.n==='Hack Squat'){const d=decomp(W/2);return d?`PER SIDE: ${d} · plates only, sled ignored`:''}const bar=BARS[e.n];if(!bar||W<=bar)return'';const side=(W-bar)/2;if(side%2.5>0.01)return'';const d=decomp(side);return d?`PER SIDE: ${d} · on the ${bar} lb bar`:''}
+function rampFor(e,W){if(!W)return e.wu||[];if(e.n==='Hack Squat'){return[{w:r5(W*.5)+' plates',r:'8',n:''},{w:r5(W*.72)+' plates',r:'4',n:''},{w:r5(W*.87)+' plates',r:'2',n:'Ramp'}]}const bar=BARS[e.n];if(!bar)return e.wu||[];const st=[[.55,'5'],[.72,'3'],[.86,'1']];let out=[{w:(bar===45?'Empty bar':bar+' lb bar'),r:'10',n:''}],last=bar;for(const[p,r]of st){const v=r5(W*p);if(v>last+2.5&&v<W){out.push({w:v+' lb',r,n:''});last=v}}return out}
+function estMin(sess,W){let t=18;sess.ex.forEach(e=>{const pr=e.prog.find(p=>p.wk===W);if(!pr)return;const top=parseTop(pr.l),rx=top?null:parseRx(pr.l);const sets=top?(1+top.bs):(rx?rx.s:3);const ramp=rampFor(e,top?top.tw:(rx?rx.w:null)).length;t+=ramp*.7+sets*.75+(sets-1)*(restSecs(e.rst)/60)+1});return Math.round(t/5)*5}
+/*HELPERS-END*/
+function phaseFor(w){if(w<=5)return["ACCUMULATION · build volume",""];if(w===6)return["DELOAD · mandatory reset","dl"];if(w<=11)return["INTENSIFICATION · drive toward maxes",""];return["TEST WEEK · 1RM attempts","tst"]}
+function setPhase(){const[pt]=phaseFor(wk);const p=document.getElementById('phase-tag');if(!p)return;p.innerHTML=pt+((wk!==CUR_WK&&IN_BLOCK)?` <button class="jump-today" onclick="goToday()">● BACK TO WK ${CUR_WK}</button>`:'')}
+function goToday(){wk=CUR_WK;if(TODAY_SI>=0)si=TODAY_SI;oe=-1;buildWkGrid();buildSTabs();buildSContent()}
+function init(){buildWkGrid();buildSTabs();buildSContent();buildInfo();markFuel();
+  const l=document.getElementById('wk-lbl');
+  if(l){if(RAW_WK>12)l.innerHTML='BLOCK COMPLETE · <span class="today-hint">RE-TEST + RE-SCAN</span>';else if(RAW_WK<1)l.innerHTML='SELECT WEEK · STARTS JUN 28';else l.innerHTML='YOU\u2019RE IN <span class="today-hint">WEEK '+CUR_WK+'</span> \u00b7 TAP ANY TO PREVIEW'}
+  setPhase();
+  const pill=document.createElement('div');pill.id='timer-pill';pill.innerHTML='<span id="tp-txt"></span><button onclick="bumpRest()">+30s</button><button onclick="stopRest()">\u2715</button>';document.body.appendChild(pill);
+  if(!('wakeLock' in navigator))document.documentElement.classList.add('no-wake');
+  document.addEventListener('visibilitychange',()=>{if(wakeOn&&document.visibilityState==='visible')reqWake()});
+}
+function buildWkGrid(){const g=document.getElementById('wk-grid');g.innerHTML='';for(let w=1;w<=12;w++){const dl=w===6,ts=w===12,b=document.createElement('button');b.className='wk-btn'+(dl?' deload':'')+(ts?' test':'')+((IN_BLOCK&&w===CUR_WK)?' today':'')+(wk===w?' active':'');b.textContent=dl?'6\u2304':ts?'12\u2605':w;b.onclick=()=>{wk=w;oe=-1;buildWkGrid();buildSContent();setPhase()};g.appendChild(b)}}
+function buildSTabs(){const t=document.getElementById('s-tabs');t.innerHTML='';SS.forEach((s,i)=>{const b=document.createElement('button');b.className='s-tab';b.style.borderColor=C[s.type];b.style.color=si===i?'#f5f0e6':C[s.type];b.style.background=si===i?C[s.type]:'transparent';const dot=(IN_BLOCK&&i===TODAY_SI)?' <span style="color:'+(si===i?'#f5f0e6':'var(--forest)')+';font-size:9px;vertical-align:middle">\u25cf</span>':'';b.innerHTML=s.name+dot;b.onclick=()=>{si=i;oe=-1;po=false;co=false;buildSTabs();buildSContent()};t.appendChild(b)})}
+function todayCard(){const t=new Date(),ds=DAYS[t.getDay()]+' \u00b7 '+MONS[t.getMonth()]+' '+t.getDate();
+if(RAW_WK<1)return`<div class="today-card"><div class="tc-eye">${ds}</div><div class="tc-big">Block starts Sunday, June 28.</div></div>`;
+if(RAW_WK>12)return`<div class="today-card"><div class="tc-eye">${ds}</div><div class="tc-big">Block complete.</div><div class="tc-sub">RE-TEST DONE \u00b7 BOOK THE DEXA \u00b7 PROTOCOL \u2116 06 AWAITS</div></div>`;
+const[pt]=phaseFor(CUR_WK);
+if(TODAY_SI===-1){const nw=RAW_WK+1;return`<div class="today-card"><div class="tc-eye">${ds} \u00b7 WEEK ${CUR_WK}</div><div class="tc-big">Rest day. The adaptation happens now.</div><div class="tc-sub">SAT MACROS: ~2,050 CAL \u00b7 185P / 190C / 60F \u00b7 3\u20134L WATER<br>TOMORROW: PUSH A \u00b7 ${nw<=12?('WEEK '+nw):'TEST RESULTS \u2192 NEW BLOCK'}</div></div>`}
+const sess=SS[TODAY_SI];const tot=countSets(TODAY_SI,CUR_WK),dn=countDone(TODAY_SI,CUR_WK);const est=estMin(sess,CUR_WK);
+const here=(si===TODAY_SI&&wk===CUR_WK);
+return`<div class="today-card"><div class="tc-eye">${ds} \u00b7 WEEK ${CUR_WK} \u00b7 ${pt.split(' \u00b7')[0]}</div><div class="tc-big">Today: ${sess.name} \u2014 ${sess.tag}.</div><div class="tc-sub">${sess.ex.length} LIFTS \u00b7 ~${est} MIN \u00b7 SETS DONE: ${dn}/${tot}</div><div class="tc-btns">${here?'':'<button class="tc-btn solid" onclick="goToday()">\u25cf OPEN TODAY</button>'}<button class="tc-btn" onclick="copyWhoop()">\u29c9 COPY LOG FOR WHOOP</button><button class="tc-btn" id="wake-btn" onclick="toggleWake()">\u2600 KEEP SCREEN AWAKE</button></div></div>`}
+function countSets(SI,W){let n=0;SS[SI].ex.forEach(e=>{const pr=e.prog.find(p=>p.wk===W);if(!pr)return;const tp=parseTop(pr.l),rx=tp?null:parseRx(pr.l);n+=tp?1+tp.bs:(rx?rx.s:0)});return n}
+function countDone(SI,W){let n=0;done.forEach(k=>{if(k.startsWith(SI+'|'+W+'|'))n++});return n}
+function setRows(e,ei,pr,col){const tp=parseTop(pr.l),rx=tp?null:parseRx(pr.l);if(!tp&&!rx)return'';let rows=[];
+if(tp){rows.push({lbl:'SET 1 \u00b7 TOP',txt:tp.tw+' \u00d7 '+tp.tr,sub:'pause \u00b7 normal ecc'});for(let i=0;i<tp.bs;i++)rows.push({lbl:'SET '+(i+2)+' \u00b7 BO',txt:tp.bw+' \u00d7 '+tp.br,sub:'3s eccentric'})}
+else{for(let i=0;i<rx.s;i++)rows.push({lbl:'SET '+(i+1),txt:rx.w+' \u00d7 '+rx.r+(rx.leg?' /leg':''),sub:pr.p})}
+let h='<div class="set-list">';rows.forEach((r,idx)=>{const k=si+'|'+wk+'|'+ei+'|'+idx,dn=done.has(k);h+=`<div class="set-row${dn?' done':''}" onclick="tgSet('${k}')"><div class="set-chk">\u2713</div><div class="set-lbl">${r.lbl}</div><div class="set-txt">${r.txt}</div><div class="set-sub">${r.sub}</div></div>`});h+='</div>';
+const rs=restSecs(e.rst);const bo=restSecsBO(e.rst);
+h+=`<button class="rest-chip" style="border-color:${col};color:${col}" onclick="startRest(${rs},'${e.n.replace(/'/g,'')}')">\u23f1 REST ${fmtT(rs)}</button>`;
+if(bo)h+=` <button class="rest-chip" style="border-color:${col};color:${col}" onclick="startRest(${bo},'${e.n.replace(/'/g,'')} BO')">\u23f1 BO ${fmtT(bo)}</button>`;
+return h}
+function tgSet(k){done.has(k)?done.delete(k):done.add(k);buildSContent()}
+function buildSContent(){const s=SS[si],col=C[s.type];let h='';
+const titles={push:"Push <em>Day.</em>",pull:"Pull <em>Day.</em>",legs:"Legs <em>Day.</em>"};
+document.getElementById('hdr-title').innerHTML=titles[s.type];
+document.getElementById('hdr-eyebrow').textContent='WK '+wk+' \u00b7 '+s.name+' \u00b7 '+s.day.toUpperCase();
+h+=todayCard();
+h+=`<div class="s-hdr" style="color:${col}"><div class="s-name" style="color:${col}">${s.name}</div><div class="s-day">${s.day.toUpperCase()} \u00b7 ${s.tag.toUpperCase()} \u00b7 WEEK ${wk}</div><span class="emph" style="background:${col}">\u25c6 ${s.emph}</span></div>`;
+h+=coll('prep','Before You Lift','~10\u201312 min prep',col,po,prepH(s,col));
+h+=`<div class="work-lbl">THE WORK \u00b7 WEEK ${wk}</div>`;
+s.ex.forEach((e,i)=>{const pr=e.prog.find(p=>p.wk===wk),op=oe===i,pc=pr?(pr.d?' deload':pr.t?' test':''):'';
+h+=`<div class="ex" id="ex${i}"><button class="ex-btn" onclick="tog(${i})"><div style="display:flex;justify-content:space-between;align-items:center;gap:7px"><div style="flex:1;min-width:0"><div class="ex-role" style="color:${col}">${e.r.toUpperCase()}</div><div class="ex-name">${e.n}${e.new?'<span class="badge-new">NEW</span>':''}</div>${pr?`<div class="ex-prev${pc}" style="${pc?'':('color:'+col)}">W${wk} \u2192 ${pr.l} <span style="color:var(--mute);font-size:10px">${pr.p}</span></div>`:''}</div><span style="color:${col};font-family:monospace;font-size:15px;transform:rotate(${op?90:0}deg);transition:transform .15s;flex-shrink:0">\u203a</span></div></button>`;
+if(op){h+=`<div style="margin-top:12px">`;
+const tp=pr?parseTop(pr.l):null,rx=(pr&&!tp)?parseRx(pr.l):null;const rampW=tp?tp.tw:(rx?rx.w:null);
+const ramp=rampFor(e,rampW);
+if(ramp&&ramp.length){h+=`<div class="wu-block"><div class="blk-lbl" style="color:var(--ochre)">WARM-UP / BUILD-UP${rampW?' \u2192 '+rampW:''}</div>`;ramp.forEach(w=>h+=`<div class="wu-row"><span class="wu-w">${w.w}</span><span class="wu-r">\u00d7${w.r}</span><span class="wu-n">${w.n||''}</span></div>`);h+=`<div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mute);margin-top:5px;font-style:italic">computed for this week\u2019s working weight</div></div>`}
+if(pr)h+=setRows(e,i,pr,col);
+const pl=platesLine(e,rampW);if(pl)h+=`<div class="plates-line">\u2696 ${pl}</div>`;
+h+=`<div class="prog-tbl" style="border-color:${col}"><div class="prog-hdr" style="background:${col}">12-WEEK PROGRESSION</div>`;
+e.prog.forEach(p=>{const ic=p.wk===wk,rc=p.d?'dl':p.t?'tst':'',wc=p.d?'var(--ochre)':p.t?'var(--oxblood)':(ic?col:'var(--slate)');h+=`<div class="prog-row ${rc} ${ic?'curr':''}" style="--c:${col}"><div class="prog-wk" style="color:${wc}">WK ${p.wk}</div><div class="prog-ld" style="font-weight:${ic?700:500}">${p.l}</div><div class="prog-rp">${p.p}</div></div>`});
+h+=`</div>`;
+h+=`<div class="blk-lbl" style="color:${col};margin-bottom:6px">PARAMETERS</div><div class="par-grid"><div><div class="par-lbl">RPE</div><div class="par-val">${e.rpe}</div></div><div><div class="par-lbl">TEMPO</div><div class="par-val" style="font-family:'JetBrains Mono',monospace">${e.tmp}</div><div class="par-note">down\u00b7hold\u00b7up\u00b7top (sec)</div></div><div><div class="par-lbl">REST</div><div class="par-val">${e.rst}</div></div></div>`;
+h+=`<div class="ex-note" style="border-color:${col}">${e.note}</div></div>`}
+h+=`</div>`});
+h+=coll('cd','After You Lift','~5\u20138 min cool-down',col,co,cdH(s,col));
+document.getElementById('s-content').innerHTML=h}
+function coll(id,ti,su,col,open,body){return `<div class="coll" style="border-color:${col};background:${open?'#fbf7ed':'transparent'};margin-top:8px"><button class="coll-btn" onclick="tb('${id}')"><div><div class="coll-title" style="color:${col}">${ti}</div><div class="coll-sub">${su}</div></div><span style="color:${col};font-family:monospace;font-size:16px;transform:rotate(${open?90:0}deg);transition:transform .15s">\u203a</span></button><div class="coll-body ${open?'open':''}">${body}</div></div>`}
+function prepH(s,col){let h=`<div class="prep-sec"><div class="blk-lbl" style="color:${col}">\u2460 CARDIO</div><div style="font-size:13px;line-height:1.5">${s.prep.c}</div></div>`;h+=`<div class="prep-sec"><div class="blk-lbl" style="color:${col}">\u2461 DYNAMIC MOBILITY</div><ul class="prep-ul" style="--c:${col}">`;s.prep.mob.forEach(m=>h+=`<li class="prep-li">${m}</li>`);h+=`</ul></div><div class="prep-sec"><div class="blk-lbl" style="color:${col}">\u2462 ACTIVATION</div><ul class="prep-ul" style="--c:${col}">`;s.prep.act.forEach(a=>h+=`<li class="prep-li">${a}</li>`);h+=`</ul></div>`;return h}
+function cdH(s,col){let h=`<div class="prep-sec"><div class="blk-lbl" style="color:${col}">\u2460 COOL DOWN</div><div style="font-size:13px;line-height:1.5">${s.cd.c}</div></div><div class="prep-sec"><div class="blk-lbl" style="color:${col}">\u2461 STRETCH</div><ul class="prep-ul" style="--c:${col}">`;s.cd.s.forEach(st=>h+=`<li class="prep-li">${st}</li>`);h+=`</ul></div>`;return h}
+function tog(i){oe=oe===i?-1:i;buildSContent();if(oe!==-1){setTimeout(()=>{const el=document.getElementById('ex'+i);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},50)}}
+function tb(id){if(id==='prep')po=!po;if(id==='cd')co=!co;buildSContent()}
+function buildInfo(){
+  let ph='';PH.forEach((p,i)=>ph+=`<div class="ph-row" ${i===0?'style="border-top:1px solid var(--rule)"':''}><div class="ph-wk">WK ${p.w}</div><div><div class="ph-name">${p.n}</div><div class="ph-det">${p.f}</div></div></div>`);
+  document.getElementById('i-ph').innerHTML=ph;
+  let es='';ESS.forEach(e=>es+=`<div class="ess-row"><div class="ess-ico">${e.i}</div><div><div class="ess-lbl">${e.l}</div><div class="ess-det">${e.d}</div></div></div>`);
+  document.getElementById('i-ess').innerHTML=es;
+  let rv='';REV.forEach((r,i)=>rv+=`<div class="ph-row" ${i===0?'style="border-top:1px solid var(--rule)"':''}><div class="ph-wk">${r.d}</div><div><div class="ph-name">${r.t}</div><div class="ph-det">${r.x}</div></div></div>`);
+  const el=document.getElementById('i-rev');if(el)el.innerHTML=rv;
+}
+function markFuel(){const day=new Date().getDay();const train=day!==6;
+  const tc=document.getElementById('cal-train'),rc=document.getElementById('cal-rest');
+  if(tc&&rc){const on=train?tc:rc;const off=train?rc:tc;on.classList.add('today-cell');off.classList.remove('today-cell');
+    if(!on.querySelector('.today-badge')){const b=document.createElement('span');b.className='today-badge';b.textContent='TODAY';on.querySelector('.stat-lbl').appendChild(b)}
+    const ob=off.querySelector('.today-badge');if(ob)ob.remove()}
+  const now=new Date(),h=now.getHours()+now.getMinutes()/60;let marked=false;
+  document.querySelectorAll('.meal').forEach(m=>{const mh=parseFloat(m.dataset.h);m.classList.remove('meal-past');const old=m.querySelector('.next-tag');if(old)old.remove();
+    if(mh<h-0.5)m.classList.add('meal-past');
+    else if(!marked){marked=true;const t=document.createElement('span');t.className='next-tag';t.textContent='NEXT';m.querySelector('.ph-name').appendChild(t)}})}
+let tInt=null,tEnd=0,tLbl='';
+function fmtT(sec){const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0')}
+function startRest(sec,label){tEnd=Date.now()+sec*1000;tLbl=label;const p=document.getElementById('timer-pill');p.classList.add('on');p.classList.remove('go');if(tInt)clearInterval(tInt);tInt=setInterval(tickRest,250);tickRest()}
+function tickRest(){const p=document.getElementById('timer-pill'),tx=document.getElementById('tp-txt');const left=Math.ceil((tEnd-Date.now())/1000);
+if(left<=0){clearInterval(tInt);tInt=null;p.classList.add('go');tx.textContent='GO \u2014 '+tLbl;if(navigator.vibrate)navigator.vibrate([200,100,200]);setTimeout(()=>{if(!tInt)p.classList.remove('on')},45000);return}
+tx.textContent='\u23f1 '+fmtT(left)+' \u00b7 '+tLbl}
+function bumpRest(){if(tEnd<Date.now())tEnd=Date.now();tEnd+=30000;if(!tInt){document.getElementById('timer-pill').classList.remove('go');tInt=setInterval(tickRest,250)}tickRest()}
+function stopRest(){if(tInt)clearInterval(tInt);tInt=null;document.getElementById('timer-pill').classList.remove('on')}
+function showToast(msg){const p=document.getElementById('timer-pill'),tx=document.getElementById('tp-txt');const wasOn=p.classList.contains('on');p.classList.add('on','go');tx.textContent=msg;setTimeout(()=>{if(!tInt){p.classList.remove('go');if(!wasOn)p.classList.remove('on')}else{p.classList.remove('go');tickRest()}},1800)}
+let wakeLock=null,wakeOn=false;
+async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+async function toggleWake(){const b=document.getElementById('wake-btn');if(!('wakeLock' in navigator)){showToast('NOT SUPPORTED ON THIS DEVICE');return}
+if(!wakeOn){wakeOn=true;await reqWake();if(b){b.style.background='var(--ochre)';b.style.color='#1a1614'}showToast('SCREEN STAYS AWAKE \u2713')}
+else{wakeOn=false;if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}if(b){b.style.background='transparent';b.style.color='var(--ochre)'}showToast('WAKE LOCK OFF')}}
+function buildWhoop(){const s=SS[si];let out=[];
+s.ex.forEach(e=>{const pr=e.prog.find(p=>p.wk===wk);if(!pr)return;const tp=parseTop(pr.l),rx=tp?null:parseRx(pr.l);if(!tp&&!rx)return;
+let name=e.n;let lines=[];
+const ramp=rampFor(e,tp?tp.tw:rx.w);const wl=[];
+ramp.forEach(w=>{const m=String(w.w).match(/(\d+(?:\.\d+)?)/);const nm=m?+m[1]:(String(w.w).toLowerCase().includes('empty')?45:(String(w.w).includes('bar')?parseFloat(w.w):null));if(nm)wl.push(nm+' lb x '+w.r)});
+if(wl.length)lines.push('Warm-up: '+wl.join(', '));
+if(tp){const ws=[tp.tw+' lb x '+tp.tr];for(let i=0;i<tp.bs;i++)ws.push(tp.bw+' lb x '+tp.br);lines.push('Working sets: '+ws.join(', '))}
+else if(rx.leg){name='Dumbbell Walking Lunge (two '+rx.w+' lb dumbbells)';lines.push('Working sets: '+rx.s+' sets of '+(rx.r*2)+' steps ('+rx.r+' per leg) with '+rx.w+' lb per hand')}
+else{const ws=[];for(let i=0;i<rx.s;i++)ws.push(rx.w+' lb x '+rx.r);lines.push('Working sets: '+ws.join(', '))}
+out.push(name+'\n'+lines.join('\n'))});
+return out.join('\n\n')}
+async function copyWhoop(){const txt=buildWhoop();if(!txt){showToast('NOTHING PARSEABLE THIS WEEK');return}
+try{await navigator.clipboard.writeText(txt);showToast('WK '+wk+' '+SS[si].name+' COPIED \u2713')}
+catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;top:10%;left:5%;width:90%;height:60%;z-index:400';document.body.appendChild(ta);ta.select();showToast('SELECT + COPY MANUALLY');ta.addEventListener('blur',()=>ta.remove())}}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById('view-'+v).classList.add('active');['sessions','info','fuel'].forEach(n=>document.getElementById('nl-'+n).style.color='var(--slate)');document.getElementById('nl-'+v).style.color='var(--oxblood)';if(v==='fuel')markFuel();window.scrollTo(0,0)}
+init();
+</script>
+</body>
+</html>
